@@ -1,0 +1,345 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>悦享福利-新增领券模块和补发逻辑</title><style>html,body{margin:0;background:#f5f7fb;color:#1f2937;font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{padding:32px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}nav{display:flex;gap:6px}button{border:1px solid #d9e0eb;background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}button.active{border-color:#4169de;color:#4169de;background:#edf2ff}.panel{background:#fff;border:1px solid #dfe5ee;border-radius:10px;padding:24px;min-height:70vh}.panel.hidden{display:none}iframe{width:100%;height:70vh;border:0;background:#fff}pre{white-space:pre-wrap}</style></head><body><header><h1>悦享福利-新增领券模块和补发逻辑</h1><nav><button id="prd" class="active">PRD</button><button id="prototype">原型预览</button></nav></header><section id="prd-panel" class="panel"><h1 id="prd-heading-1">索菲亚悦享福利 · 领券管理与失败补发 PRD</h1><h2 id="info">一、项目信息</h2><table style="border-collapse: collapse; width: 841px; table-layout: fixed; min-width: 841px;"><colgroup><col style="width: 163px;"><col style="width: 678px;"></colgroup><tbody><tr><th colspan="1" rowspan="1" colwidth="163"><p>字段</p></th><th colspan="1" rowspan="1" colwidth="678"><p>内容</p></th></tr><tr><td colspan="1" rowspan="1" colwidth="163"><p>产品/系统</p></td><td colspan="1" rowspan="1" colwidth="678"><p>小程序统一管理系统</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="163"><p>需求名称</p></td><td colspan="1" rowspan="1" colwidth="678"><p>索菲亚悦享福利-新增领券模块和补发逻辑</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="163"><p>文档负责人</p></td><td colspan="1" rowspan="1" colwidth="678"><p>陈嘉豪</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="163"><p>核心目标</p></td><td colspan="1" rowspan="1" colwidth="678"><p>让每次派券都有可查的领取结果，失败时可自动重试与人工重发，减少用户报名后拿不到券</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="163"><p>更新时间</p></td><td colspan="1" rowspan="1" colwidth="678"><p>2026-12-14</p></td></tr></tbody></table><h2 id="background"><br>二、需求背景</h2><ul><li><p>现状：索菲亚悦享福利小程序活动派券时，券库存一旦耗尽，部分已报名用户就拿不到券。</p></li><li><p>现状问题：系统没有领券状态记录，也没有失败重发机制，运营看不到谁失败、也没有入口给客户重新派券。</p></li><li><p>业务影响：用户完成报名却没拿到券，客诉只能人工排查；券库存恢复后，历史失败用户无法自动补上。</p></li><li><p>预期解决方案：把领券动作收敛到公共模块「领券管理」统一执行，记录每次领取结果，并支持自动重试与人工重发。</p></li></ul><h2 id="scene"><br>三、目标用户与核心场景</h2><ul><li><p>运营人员：在公共模块「领券管理」按业务来源、手机号、状态筛选记录，查看失败原因并发起重发。</p></li><li><p>核心场景一：用户报名 → 系统写领券记录 → 领券管理调用领券接口 → 成功写券码，失败写原因并进入自动重试。</p></li><li><p>核心场景二：券库存恢复后，运营在列表找到失败记录点击重发，成功后状态与券码更新、失败原因清空。</p></li></ul><h2 id="scope"><br>四、需求功能清单</h2><table style="border-collapse: collapse; width: 1292px; table-layout: fixed; min-width: 1292px;"><colgroup><col style="width: 182px;"><col style="width: 156px;"><col style="width: 284px;"><col style="width: 109px;"><col style="width: 448px;"><col style="width: 113px;"></colgroup><tbody><tr><th colspan="1" rowspan="1" colwidth="182"><p>系统</p></th><th colspan="1" rowspan="1" colwidth="156"><p>模块</p></th><th colspan="1" rowspan="1" colwidth="284"><p>功能点</p></th><th colspan="1" rowspan="1" colwidth="109"><p>优先级</p></th><th colspan="1" rowspan="1" colwidth="448"><p>说明</p></th><th colspan="1" rowspan="1" colwidth="113"><p>详细方案</p></th></tr><tr><td colspan="1" rowspan="1" colwidth="182"><p>小程序统一管理系统</p></td><td colspan="1" rowspan="1" colwidth="156"><p>公共模块</p></td><td colspan="1" rowspan="1" colwidth="284"><p>领券管理列表</p></td><td colspan="1" rowspan="1" colwidth="109"><p>P0</p></td><td colspan="1" rowspan="1" colwidth="448"><p>新增菜单与领券记录列表</p></td><td colspan="1" rowspan="1" colwidth="113"><p><a href="#feature-1">查看</a></p></td></tr><tr><td colspan="1" rowspan="1" colwidth="182"><p>小程序统一管理系统</p></td><td colspan="1" rowspan="1" colwidth="156"><p>公共模块</p></td><td colspan="1" rowspan="1" colwidth="284"><p>领取失败重发与自动重试</p></td><td colspan="1" rowspan="1" colwidth="109"><p>P0</p></td><td colspan="1" rowspan="1" colwidth="448"><p>新增领券失败自动重试和人工重试逻辑</p></td><td colspan="1" rowspan="1" colwidth="113"><p><a href="#feature-2">查看</a></p></td></tr><tr><td colspan="1" rowspan="1" colwidth="182"><p>索菲亚悦享福利小程序</p></td><td colspan="1" rowspan="1" colwidth="156"><p>小红书带单活动</p></td><td colspan="1" rowspan="1" colwidth="284"><p>报名派券接入领券管理</p></td><td colspan="1" rowspan="1" colwidth="109"><p>P0</p></td><td colspan="1" rowspan="1" colwidth="448"><p>报名派券改为写领券记录，由领券管理统一执行领券</p></td><td colspan="1" rowspan="1" colwidth="113"><p><a href="#feature-3">查看</a></p></td></tr></tbody></table><h2 id="detail"><br>五、详细方案</h2><h3 id="feature-1">5.1 公共模块-领券管理列表</h3><p>小程序统一管理系统 / 公共模块</p><h4 id="prd-heading-2">前端逻辑</h4><ul><li><p>新增领券管理列表，领取成功时显示真实券码、失败原因显示为空；领取失败时券码显示为空，只显示领券失败原因，不附带重试状态。</p></li></ul><table style="border-collapse: collapse; width: 1035px; table-layout: fixed; min-width: 1035px;"><colgroup><col style="width: 167px;"><col style="width: 434px;"><col style="width: 434px;"></colgroup><tbody><tr><th colspan="1" rowspan="1" colwidth="167"><p>字段</p></th><th colspan="1" rowspan="1" colwidth="434"><p>取值来源</p></th><th colspan="1" rowspan="1" colwidth="434"><p>展示规则</p></th></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>小程序名称</p></td><td colspan="1" rowspan="1" colwidth="434"><p>根据调用方传入的APPID，展示小程序统一平台对应的小程序名称</p></td><td colspan="1" rowspan="1" colwidth="434"><p>/</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>业务来源</p></td><td colspan="1" rowspan="1" colwidth="434"><p>业务方固定传入</p></td><td colspan="1" rowspan="1" colwidth="434"><p>原样展示，可筛选</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>业务ID</p></td><td colspan="1" rowspan="1" colwidth="434"><p>业务方固定传入</p></td><td colspan="1" rowspan="1" colwidth="434"><p>原样展示，不截断</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>领券手机号</p></td><td colspan="1" rowspan="1" colwidth="434"><p>业务方传入的领券手机号（报名手机号），展示掩码</p></td><td colspan="1" rowspan="1" colwidth="434"><p>原样展示，可筛选；原型演示数据按脱敏展示</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>领券标识</p></td><td colspan="1" rowspan="1" colwidth="434"><p>按活动配置传入</p></td><td colspan="1" rowspan="1" colwidth="434"><p>原样展示，不截断</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>券类ID</p></td><td colspan="1" rowspan="1" colwidth="434"><p>按活动配置传入</p></td><td colspan="1" rowspan="1" colwidth="434"><p>原样展示</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>券码</p></td><td colspan="1" rowspan="1" colwidth="434"><p>领券接口成功时返回</p></td><td colspan="1" rowspan="1" colwidth="434"><p>领取成功展示券码；领取失败显示占位横线</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>领券状态</p></td><td colspan="1" rowspan="1" colwidth="434"><p>领券接口执行结果</p></td><td colspan="1" rowspan="1" colwidth="434"><p>仅「领取成功」「领取失败」两个值，可筛选</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>领取失败原因</p></td><td colspan="1" rowspan="1" colwidth="434"><p>领券接口失败时返回的原因</p></td><td colspan="1" rowspan="1" colwidth="434"><p>只展示接口返回的失败原因，不附带重试进度；领取成功显示占位横线</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="167"><p>已重试次数</p></td><td colspan="1" rowspan="1" colwidth="434"><p>自动重试次数统计，初始为 0，每次自动重试累加 1</p></td><td colspan="1" rowspan="1" colwidth="434"><p>展示 0～3 的自动重试次数，达到 3 表示自动重试已用尽、操作列出现「重发」</p></td></tr></tbody></table><h4 id="prd-heading-5"><br>后端逻辑</h4><ul><li><p>领券记录由业务派券时写入，写入后由领券管理功能，统一调用券系统领券接口派券。</p></li><li><p>需要按运营所属小程序做数据隔离，如在索菲亚悦享福利小程序仅能看到该小程序的领取数据。</p></li></ul><div data-title="领券管理列表" data-focus="" data-page="coupon-manage" data-state="" data-prototype-reference="true" data-prototype="current" contenteditable="false" class="prototype-reference">关联原型（在图文评审中查看）</div><h3 id="feature-2"><br>5.2 公共模块-自动重试与人工重发</h3><p>小程序统一管理系统 / 公共模块</p><h4 id="prd-heading-6">前端逻辑</h4><ul><li><p>当领取状态为领取失败 且 已重试次数≥3 时，显示【重发】按钮。</p></li><li><p>点击后按钮立即变为「重发中…」：文案替换并加转圈图标，置灰且不响应点击；接口执行完成后该行即时刷新、最后更新时间变为本次处理时间：成功→领取成功、写入券码、失败原因显示占位横线；失败→保留领取失败、失败原因更新为本次返回结果，按钮恢复为「重发」可再次点击。</p></li></ul><h4 id="prd-heading-8">后端逻辑</h4><ul><li><p>记录领取失败后，每分钟自动重试1次，最多3次；3次均未成功则停止自动重试并保留失败原因，此时才允许手动重发。</p></li><li><p>重发成功：状态改为领取成功、写入券码、清空领取失败原因、更新最后更新时间，不新增记录；重发失败：保留领取失败，失败原因更新为本次返回结果。</p></li><li><p>同一记录已有重发请求在途时，后续请求直接拒绝，防止重复发券。</p></li></ul><div data-title="重发与自动重试（同一列表含未满 3 次与 3 次均失败的记录）" data-focus="" data-page="coupon-manage" data-state="" data-prototype-reference="true" data-prototype="current" contenteditable="false" class="prototype-reference">关联原型（在图文评审中查看）</div><h3 id="feature-3"><br>5.3 小红书带单活动-报名派券接入领券管理</h3><p>索菲亚悦享福利小程序 / 小红书带单活动</p><h4 id="prd-heading-14">后端逻辑</h4><ul><li><p>当小红书带单活动在执行领券时，在公共模块的领券管理创建记录，按照以下字段要求传入值</p></li></ul><table style="border-collapse: collapse; width: 766px; table-layout: fixed; min-width: 766px;"><colgroup><col style="width: 166px;"><col style="width: 264px;"><col style="width: 336px;"></colgroup><tbody><tr><th colspan="1" rowspan="1" colwidth="166"><p>领券记录字段</p></th><th colspan="1" rowspan="1" colwidth="264"><p>取值</p></th><th colspan="1" rowspan="1" colwidth="336"><p>说明</p></th></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>小程序</p></td><td colspan="1" rowspan="1" colwidth="264"><p>传入小程序APP ID</p></td><td colspan="1" rowspan="1" colwidth="336"><p>决定记录归属</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>业务来源</p></td><td colspan="1" rowspan="1" colwidth="264"><p>小红书带单活动</p></td><td colspan="1" rowspan="1" colwidth="336"><p>跟随活动类型固定</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>业务ID</p></td><td colspan="1" rowspan="1" colwidth="264"><p>活动ID</p></td><td colspan="1" rowspan="1" colwidth="336"><p>用于回溯业务来源</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>领券标识</p></td><td colspan="1" rowspan="1" colwidth="264"><p>活动配置</p></td><td colspan="1" rowspan="1" colwidth="336"><p>按活动配置原样传入</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>券类ID</p></td><td colspan="1" rowspan="1" colwidth="264"><p>活动配置</p></td><td colspan="1" rowspan="1" colwidth="336"><p>按活动配置原样传入</p></td></tr><tr><td colspan="1" rowspan="1" colwidth="166"><p>领券手机号</p></td><td colspan="1" rowspan="1" colwidth="264"><p>报名手机号</p></td><td colspan="1" rowspan="1" colwidth="336"><p>重发与自动重试沿用此号码</p></td></tr></tbody></table><ul><li><p>记录创建后，由领券活动功能，统一发起一次领券：成功写入券码与领取成功；失败写入失败原因并进入自动重试。</p></li></ul></section><section id="prototype-panel" class="panel hidden"><iframe sandbox="allow-same-origin" srcdoc="&lt;style&gt;
+.proto-root{--green:#35b48f;--green-deep:#2a9d7c;--tab:#35b48f;--ink:#303133;--muted:#606266;--weak:#909399;--line:#e6e8eb;--bg:#f2f3f5;font:13px/1.5 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,Arial,sans-serif;color:var(--ink);background:var(--bg);padding:10px;position:relative}
+.proto-root *{box-sizing:border-box}
+.proto-root .opt-toggle{position:absolute;top:4px;left:4px;z-index:1200;width:16px;height:16px;margin:0;padding:0;border:0;opacity:0;background:transparent;pointer-events:auto}
+.proto-root .opt-legend{position:relative;z-index:1100;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#fffdf7;border:1px solid #f3dfc0;border-radius:4px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#8a5a12}
+.proto-root .opt-legend-title{font-weight:600;color:#8a5a12;padding-right:12px;border-right:1px solid #f0dcbb;white-space:nowrap}
+.proto-root .opt-legend-label{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;user-select:none;padding-left:18px;position:relative}
+.proto-root .opt-legend-label::before{content:&quot;&quot;;position:absolute;left:0;top:50%;transform:translateY(-50%);width:12px;height:12px;border:1px solid #d9a441;border-radius:2px;background:#fff}
+.proto-root .opt-toggle:checked~.opt-legend .opt-legend-label::before{background:#f5a623;border-color:#f5a623;box-shadow:inset 0 0 0 2px #fff}
+.proto-root .opt-toggle:focus-visible~.opt-legend .opt-legend-label{outline:2px solid var(--green);outline-offset:2px}
+.proto-root .opt-legend-items{display:flex;flex-wrap:wrap;gap:6px 16px}
+.proto-root #opt-highlight-toggle:checked~.opt-legend .opt-legend-items{display:flex}
+.proto-root #opt-highlight-toggle:not(:checked)~.opt-legend .opt-legend-items{display:none}
+.proto-root .opt-legend-item{display:inline-flex;align-items:center;gap:5px}
+.proto-root .opt-legend-item b{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#f5a623;color:#fff;font-size:11px;font-weight:600}
+.proto-root #opt-highlight-toggle:not(:checked)~.opt-legend .opt-legend-label::before{background:#fff;border-color:#d9a441}
+.proto-root #opt-highlight-toggle:not(:checked)~.opt-legend .opt-legend-items,.proto-root:has(#opt-highlight-toggle:not(:checked)) .opt-legend-items{display:none}
+.proto-root #opt-highlight-toggle:checked~.opt-legend .opt-legend-label::before{background:#f5a623;border-color:#f5a623;box-shadow:inset 0 0 0 2px #fff}
+.proto-root .hl-scope .opt-hl{position:relative}
+.proto-root .hl-scope .data-table th.opt-hl,.proto-root .hl-scope .data-table td.opt-hl{padding-right:26px}
+.proto-root #opt-highlight-toggle:checked~.hl-scope .opt-hl{outline:2px dashed #f5a623;outline-offset:2px}
+.proto-root #opt-highlight-toggle:checked~.hl-scope .opt-hl::after{content:attr(data-opt);display:block;position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#f5a623;color:#fff;font-size:10px;line-height:15px;text-align:center;font-weight:600;pointer-events:none;z-index:6;white-space:nowrap;box-sizing:border-box}
+.proto-root #opt-highlight-toggle:not(:checked)~.hl-scope .opt-hl{outline:none}
+.proto-root #opt-highlight-toggle:not(:checked)~.hl-scope .opt-hl::after{content:none;display:none}
+
+.proto-root .app-shell{display:flex;align-items:stretch;min-width:1180px;min-height:760px;background:#fff;border:1px solid #dfe2e6;border-radius:2px;overflow:hidden;box-shadow:0 2px 8px rgba(16,24,40,.06)}
+.proto-root .sidebar{width:166px;flex:0 0 166px;background:#fff;border-right:1px solid #ecedef;position:relative;padding-bottom:20px}
+.proto-root .brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 0 14px}
+.proto-root .brand-logo{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffd166 0%,#f9a03f 42%,#ef6c2b 100%);position:relative;box-shadow:0 2px 6px rgba(239,108,43,.28)}
+.proto-root .brand-logo::after{content:&quot;&quot;;position:absolute;left:50%;top:50%;width:20px;height:16px;transform:translate(-50%,-50%);background:#fff;border-radius:3px 3px 2px 2px;clip-path:polygon(0 22%,50% 0,100% 22%,100% 100%,0 100%)}
+.proto-root .brand-logo::before{content:&quot;&quot;;position:absolute;left:50%;top:64%;width:7px;height:9px;transform:translate(-50%,-50%);background:#f7a04a;border-radius:1px;z-index:2}
+.proto-root .brand-name{font-size:15px;font-weight:700;color:#2b2b2b;letter-spacing:.5px}
+
+.proto-root .sidenav{list-style:none;margin:26px 0 0;padding:0}
+.proto-root .sidenav-item{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;font-size:13px;color:#4a4a4a;cursor:default;position:relative}
+.proto-root .sidenav-item .dot{width:7px;height:7px;border-radius:50%;background:#b9bec5;flex:0 0 7px}
+.proto-root .sidenav-item .fold{margin-left:auto;color:#b9bec5;font-size:14px;line-height:1}
+.proto-root .sidenav-item.active{background:#f0faf6;color:var(--green-deep);font-weight:600}
+.proto-root .sidenav-item.active::before{content:&quot;&quot;;position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--green);border-radius:0 2px 2px 0}
+.proto-root .sidenav-item.active .dot{background:var(--green)}
+.proto-root .main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.proto-root .topbar{height:44px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9eaec}
+.proto-root .topnav{display:flex;align-items:stretch;height:100%;margin-left:auto}
+.proto-root .topnav-item{display:flex;align-items:center;gap:5px;padding:0 13px;font-size:12.5px;color:#3c3c3c;white-space:nowrap}
+.proto-root .topnav-item .ico{width:12px;height:12px;fill:#3c3c3c;flex:0 0 12px}
+.proto-root .topnav-item.active{background:var(--green);color:#fff;font-weight:600}
+.proto-root .topnav-item.active .ico{fill:#fff}
+.proto-root .tabbar{height:46px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:2px solid var(--green)}
+.proto-root .tab-arrow{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e2e3e6;border-radius:2px;color:#8d949c;font-size:12px;background:#fff}
+.proto-root .tab{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:2px;background:#f2f3f5;color:#5a6169;font-size:12.5px;margin-left:2px}
+.proto-root .tab.active{background:var(--tab);color:#fff;font-weight:600}
+.proto-root .tabbar-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12.5px;color:#5a6169}
+.proto-root .tab-op{display:inline-flex;align-items:center;gap:4px}
+.proto-root .tab-op .ico{width:12px;height:12px;fill:#5a6169}
+.proto-root .content{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.proto-root .page-head{display:flex;align-items:center;gap:10px}
+.proto-root .page-title{margin:0;font-size:16px;font-weight:600;color:#2b2b2b}
+.proto-root .demo-tag{margin-left:auto;font-size:12px;color:#a3a9b1;border:1px solid #e4e6e9;background:#fbfbfc;border-radius:10px;padding:1px 8px}
+.proto-root .filter-card{background:#fff;border:1px solid #e9eaec;border-radius:3px;padding:12px 12px 4px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.proto-root .field{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5a6169}
+.proto-root .field&gt;span.label{white-space:nowrap;color:#5a6169}
+.proto-root .field input,.proto-root .field select{height:30px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;font-size:12.5px;color:#4a4f56;padding:0 8px;outline:none}
+.proto-root .field input{width:132px}
+.proto-root .field select{width:126px;padding-right:4px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a3a9b1 50%),linear-gradient(135deg,#a3a9b1 50%,transparent 50%);background-position:calc(100% - 13px) 13px,calc(100% - 8px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.proto-root .field.date input{width:118px}
+.proto-root .filter-actions{display:flex;gap:8px;margin-left:auto;padding-bottom:8px}
+.proto-root .btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 15px;border:1px solid #dcdfe6;border-radius:3px;background:#fff;color:#5a6169;font-size:12.5px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.proto-root .btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.proto-root .table-card{background:#fff;border:1px solid #e9eaec;border-radius:3px;padding:0 0 8px;flex:1;display:flex;flex-direction:column;min-width:0}
+.proto-root .table-wrap{overflow-x:auto;border-bottom:1px solid #eef0f2}
+.proto-root .data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;color:#4a4f56;white-space:nowrap}
+.proto-root .data-table th{background:#f6f8fa;color:#5c6570;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #eaecf0;font-size:12.5px}
+.proto-root .data-table td{padding:10px;border-bottom:1px solid #f0f2f4;vertical-align:middle}
+.proto-root .data-table tbody tr:hover td{background:#fafcfb}
+.proto-root .data-table .mono{font-family:Menlo,Consolas,Monaco,monospace;font-size:12px;color:#5a6169}
+.proto-root .data-table th:last-child,.proto-root .data-table td:last-child{position:sticky;right:0;z-index:2;box-shadow:-8px 0 8px -8px rgba(16,24,40,.18)}
+.proto-root .data-table th:last-child{background:#f6f8fa;z-index:4}
+.proto-root .data-table td:last-child{background:#fff}
+.proto-root .data-table tbody tr:hover td:last-child{background:#fafcfb}
+.proto-root .state{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.proto-root .state.ok{color:#17a673}
+.proto-root .state.fail{color:#e5544b}
+.proto-root .reason-cell{white-space:normal;min-width:150px}
+.proto-root .retry-count{display:inline-block;min-width:20px;text-align:center;font-size:12px;color:#5a6169}
+.proto-root .link-btn{color:var(--green-deep);font-size:12.5px;text-decoration:none;font-weight:600;border:1px solid #b7e3d3;background:#f2fbf8;border-radius:3px;padding:2px 10px;display:inline-block}
+.proto-root .resend-btn{display:inline-flex;align-items:center;gap:5px}
+.proto-root .resend-btn .t-busy{display:none;align-items:center;gap:5px}
+.proto-root .resend-btn .t-busy::before{content:&quot;&quot;;width:10px;height:10px;border:1.5px solid #cfd4da;border-top-color:var(--green);border-radius:50%;animation:resend-spin .75s linear infinite}
+@keyframes resend-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.proto-root a[id^=&quot;resend-loading-&quot;]:target{background:#f5f6f8;border-color:#e2e4e7;color:#9aa1a8;pointer-events:none;cursor:progress}
+.proto-root a[id^=&quot;resend-loading-&quot;]:target .t-idle{display:none}
+.proto-root a[id^=&quot;resend-loading-&quot;]:target .t-busy{display:inline-flex}
+.proto-root a[id^=&quot;resend-loading-&quot;]:target .t-busy::before{border-color:#dcdfe6;border-top-color:#9aa1a8}
+.proto-root .done-toggle{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.proto-root .done-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#8a9099;cursor:pointer;user-select:none;margin-left:auto}
+.proto-root .done-chip::before{content:&quot;&quot;;width:12px;height:12px;border:1px solid #cfd4da;border-radius:2px;background:#fff}
+.proto-root .done-toggle:checked~.opt-legend .done-chip{color:var(--green-deep)}
+.proto-root .done-toggle:checked~.opt-legend .done-chip::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 2px #fff}
+.proto-root .hl-scope .done-ok{display:none}
+.proto-root .done-toggle:checked~.hl-scope .done-ok{display:inline-flex}
+.proto-root .done-toggle:checked~.hl-scope .done-fail{display:none}
+.proto-root .done-toggle:checked~.hl-scope .done-row .resend-btn{display:none}
+.proto-root .pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 12px 2px;margin-top:auto;font-size:12.5px;color:#6a727b}
+.proto-root .page-btn{min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e2e4e7;border-radius:2px;background:#fff;color:#5a6169;padding:0 6px;font-size:12px}
+.proto-root .page-btn.current{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.proto-root .empty-toggle{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.proto-root .empty-toggle:focus-visible~.opt-legend .empty-chip{outline:2px solid var(--green);outline-offset:2px}
+.proto-root .empty-chip{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#8a9099;cursor:pointer;user-select:none}
+.proto-root .empty-chip::before{content:&quot;&quot;;width:12px;height:12px;border:1px solid #cfd4da;border-radius:2px;background:#fff}
+.proto-root .empty-toggle:checked~.opt-legend .empty-chip{color:var(--green-deep)}
+.proto-root .empty-toggle:checked~.opt-legend .empty-chip::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 2px #fff}
+.proto-root .empty-state{flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:70px 16px;color:#909399;font-size:13px;display:none}
+.proto-root .empty-state p{margin:0}
+.proto-root .empty-state .empty-illu{width:56px;height:44px;border:2px solid #dfe3e8;border-radius:4px;position:relative}
+.proto-root .empty-state .empty-illu::after{content:&quot;&quot;;position:absolute;left:8px;right:8px;top:12px;height:2px;background:#e6eaee;box-shadow:0 8px 0 #e6eaee}
+.proto-root .empty-hint{font-size:12px;color:#b3b9c0}
+.proto-root .empty-toggle:checked~.hl-scope .data-table tbody{display:none}
+.proto-root .empty-toggle:checked~.hl-scope .empty-state{display:flex}
+.proto-root .empty-toggle:checked~.hl-scope .pager{display:none}
+.proto-root .collapse-btn{flex:0 0 26px;width:26px;height:30px;margin:0 8px 0 8px;background:var(--green);border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;z-index:2}
+.proto-root .collapse-btn i{display:block;width:13px;height:2px;background:#fff;border-radius:1px}
+.proto-root .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:900}
+.proto-root .modal:target,.proto-root .modal.active{display:flex}
+.proto-root .modal-mask{position:absolute;inset:0;background:rgba(20,24,29,.45);text-decoration:none}
+.proto-root .modal-box{position:relative;width:440px;max-width:92vw;background:#fff;border-radius:4px;box-shadow:0 12px 36px rgba(16,24,40,.24);overflow:hidden}
+.proto-root .modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eef0f2;font-size:14px;font-weight:600;color:#2b2b2b}
+.proto-root .modal-head a{color:#98a0a8;text-decoration:none;font-size:17px;line-height:1}
+.proto-root .modal-body{padding:16px;font-size:12.5px;color:#5a6169;line-height:1.7}
+.proto-root .modal-body p{margin:0 0 10px}
+.proto-root .kv{margin:0;display:grid;grid-template-columns:86px 1fr;gap:6px 10px;background:#f8fafb;border:1px solid #eef0f2;border-radius:3px;padding:10px 12px;font-size:12.5px}
+.proto-root .kv dt{color:#8d949c}
+.proto-root .kv dd{margin:0;color:#3f464e}
+.proto-root .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 14px}
+.proto-root .result-line{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+.proto-root .result-line.ok{color:#17a673}
+.proto-root .result-line.fail{color:#e5544b}
+.proto-root .result-line .mark{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.proto-root .result-line.ok .mark{background:#17a673}
+.proto-root .result-line.fail .mark{background:#e5544b}
+&lt;/style&gt;
+&lt;div class=&quot;proto-root&quot;&gt;
+&lt;input type=&quot;checkbox&quot; id=&quot;opt-highlight-toggle&quot; class=&quot;opt-toggle&quot; checked&gt;
+&lt;input type=&quot;checkbox&quot; id=&quot;empty-state-toggle&quot; class=&quot;empty-toggle&quot;&gt;
+&lt;input type=&quot;checkbox&quot; id=&quot;resend-done-toggle&quot; class=&quot;done-toggle&quot;&gt;
+&lt;div class=&quot;opt-legend&quot;&gt;
+  &lt;span class=&quot;opt-legend-title&quot;&gt;本次优化点标注&lt;/span&gt;
+  &lt;label class=&quot;opt-legend-label&quot; for=&quot;opt-highlight-toggle&quot;&gt;显示标注&lt;/label&gt;
+  &lt;label class=&quot;empty-chip&quot; for=&quot;empty-state-toggle&quot;&gt;空态预览&lt;/label&gt;
+  &lt;label class=&quot;done-chip&quot; for=&quot;resend-done-toggle&quot;&gt;重发完成态&lt;/label&gt;
+  &lt;div class=&quot;opt-legend-items&quot;&gt;
+    &lt;span class=&quot;opt-legend-item&quot;&gt;&lt;b&gt;1&lt;/b&gt;新增菜单与列表（5.1）&lt;/span&gt;
+    &lt;span class=&quot;opt-legend-item&quot;&gt;&lt;b&gt;2&lt;/b&gt;新增「已重试次数」列（5.2）&lt;/span&gt;
+    &lt;span class=&quot;opt-legend-item&quot;&gt;&lt;b&gt;3&lt;/b&gt;失败原因只展示接口原因（5.1）&lt;/span&gt;
+    &lt;span class=&quot;opt-legend-item&quot;&gt;&lt;b&gt;4&lt;/b&gt;满 3 次失败才出现「重发」（5.2）&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;hl-scope&quot;&gt;
+&lt;section class=&quot;app-shell&quot; id=&quot;coupon-manage&quot; data-prototype-page=&quot;coupon-manage&quot; data-page-name=&quot;领券管理&quot; data-prototype-device=&quot;desktop&quot;&gt;
+&lt;aside class=&quot;sidebar&quot;&gt;
+  &lt;div class=&quot;brand&quot;&gt;
+    &lt;span class=&quot;brand-logo&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;brand-name&quot;&gt;索菲亚悦享福利&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;ul class=&quot;sidenav&quot;&gt;
+    &lt;li class=&quot;sidenav-item&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;品类维护&lt;span class=&quot;fold&quot;&gt;«&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;sidenav-item active opt-hl&quot; data-opt=&quot;1&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;领券管理&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/aside&gt;
+&lt;div class=&quot;main&quot;&gt;
+  &lt;div class=&quot;topbar&quot;&gt;
+    &lt;span class=&quot;collapse-btn&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;
+    &lt;nav class=&quot;topnav&quot;&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-home&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 11.2 12 3l9 8.2V21H3z&quot;/&gt;&lt;/svg&gt;平台首页&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-grid&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z&quot;/&gt;&lt;/svg&gt;基础模块&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-bolt&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 2 3 14h7l-1 8 11-13h-7z&quot;/&gt;&lt;/svg&gt;活动模块&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-cog&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zm9 3.6-.1-1.2 1.6-1.3-1.6-2.8-2 .7-1.7-1L17 4h-3.2l-.6 2.1-1.4.8-2-.7-1.6 2.8L9.7 10l-.1 1.4.1 1.2-1.6 1.3 1.6 2.8 2-.7 1.7 1 .6 2h3.2l.6-2.1 1.4-.8 2 .7 1.6-2.8-1.6-1.3z&quot;/&gt;&lt;/svg&gt;定制模块&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-user&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.3-8 5v2h16v-2c0-2.7-3.6-5-8-5z&quot;/&gt;&lt;/svg&gt;会员模块&lt;/span&gt;
+      &lt;span class=&quot;topnav-item active&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-layer&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5&quot;/&gt;&lt;/svg&gt;公共模块&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-pen&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 17.2V21h3.8L19 8.8 15.2 5zM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.4 1.4L19.3 8.5z&quot;/&gt;&lt;/svg&gt;设计师工具&lt;/span&gt;
+      &lt;span class=&quot;topnav-item&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-phone&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 16.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z&quot;/&gt;&lt;/svg&gt;切换小程序&lt;/span&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;tabbar&quot;&gt;
+    &lt;span class=&quot;tab-arrow&quot;&gt;«&lt;/span&gt;
+    &lt;span class=&quot;tab&quot;&gt;首页&lt;/span&gt;
+    &lt;span class=&quot;tab active&quot;&gt;领券管理&lt;/span&gt;
+    &lt;div class=&quot;tabbar-right&quot;&gt;
+      &lt;span class=&quot;tab-arrow&quot;&gt;»&lt;/span&gt;
+      &lt;span class=&quot;tab-op&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-power&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M11 2h2v10h-2zM6.3 5.3 7.7 6.7a6.5 6.5 0 1 0 8.6 0l1.4-1.4A8.5 8.5 0 1 1 6.3 5.3z&quot;/&gt;&lt;/svg&gt;关闭操作&lt;/span&gt;
+      &lt;span class=&quot;tab-op&quot;&gt;&lt;svg class=&quot;ico&quot; id=&quot;i-exit&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5zM17.6 7 16.2 8.4l2.2 2.2H9v2h9.4l-2.2 2.2 1.4 1.4L22 12z&quot;/&gt;&lt;/svg&gt;退出&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;content&quot;&gt;
+    &lt;div class=&quot;page-head&quot;&gt;
+      &lt;h1 class=&quot;page-title&quot;&gt;领券管理&lt;/h1&gt;
+      &lt;span class=&quot;demo-tag&quot;&gt;演示数据&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;filter-card&quot;&gt;
+      &lt;div class=&quot;field&quot;&gt;&lt;span class=&quot;label&quot;&gt;业务来源&lt;/span&gt;&lt;select&gt;&lt;option&gt;全部&lt;/option&gt;&lt;option&gt;小红书带单活动&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div class=&quot;field&quot;&gt;&lt;span class=&quot;label&quot;&gt;领券手机号&lt;/span&gt;&lt;input value=&quot;&quot; placeholder=&quot;请输入手机号&quot; readonly&gt;&lt;/div&gt;
+      &lt;div class=&quot;field&quot;&gt;&lt;span class=&quot;label&quot;&gt;领券状态&lt;/span&gt;&lt;select&gt;&lt;option&gt;全部&lt;/option&gt;&lt;option&gt;领取成功&lt;/option&gt;&lt;option&gt;领取失败&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div class=&quot;field date&quot;&gt;&lt;span class=&quot;label&quot;&gt;创建时间&lt;/span&gt;&lt;input value=&quot;2025-03-17&quot; readonly&gt;&lt;span&gt;至&lt;/span&gt;&lt;input value=&quot;2025-03-18&quot; readonly&gt;&lt;/div&gt;
+      &lt;div class=&quot;filter-actions&quot;&gt;&lt;span class=&quot;btn primary&quot;&gt;查询&lt;/span&gt;&lt;span class=&quot;btn&quot;&gt;重置&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;table-card&quot;&gt;
+      &lt;div class=&quot;table-wrap&quot;&gt;
+        &lt;table class=&quot;data-table&quot;&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th style=&quot;width:74px&quot;&gt;自增ID&lt;/th&gt;
+              &lt;th style=&quot;width:132px&quot;&gt;小程序名称&lt;/th&gt;
+              &lt;th style=&quot;width:128px&quot;&gt;业务来源&lt;/th&gt;
+              &lt;th style=&quot;width:150px&quot;&gt;业务ID&lt;/th&gt;
+              &lt;th style=&quot;width:118px&quot;&gt;领券手机号&lt;/th&gt;
+              &lt;th style=&quot;width:170px&quot;&gt;领券标识&lt;/th&gt;
+              &lt;th style=&quot;width:130px&quot;&gt;券类ID&lt;/th&gt;
+              &lt;th style=&quot;width:170px&quot;&gt;券码&lt;/th&gt;
+              &lt;th style=&quot;width:96px&quot;&gt;领券状态&lt;/th&gt;
+              &lt;th style=&quot;width:200px&quot; class=&quot;opt-hl&quot; data-opt=&quot;3&quot;&gt;领取失败原因&lt;/th&gt;
+              &lt;th style=&quot;width:96px&quot; class=&quot;opt-hl&quot; data-opt=&quot;2&quot;&gt;已重试次数&lt;/th&gt;
+              &lt;th style=&quot;width:146px&quot;&gt;创建时间&lt;/th&gt;
+              &lt;th style=&quot;width:146px&quot;&gt;最后更新时间&lt;/th&gt;
+              &lt;th style=&quot;width:76px&quot; class=&quot;opt-hl&quot; data-opt=&quot;4&quot;&gt;操作&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr class=&quot;done-row&quot;&gt;
+              &lt;td class=&quot;mono&quot;&gt;100238&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250318-01&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;138****6621&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500026471&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2301&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;&lt;span class=&quot;done-fail&quot;&gt;—&lt;/span&gt;&lt;span class=&quot;done-ok&quot;&gt;K7Q2-9XM4-3B6T&lt;/span&gt;&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state fail done-fail&quot;&gt;领取失败&lt;/span&gt;&lt;span class=&quot;state ok done-ok&quot;&gt;领取成功&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;3&quot;&gt;&lt;div class=&quot;reason-cell done-fail&quot;&gt;券库存不足，请稍后再试&lt;/div&gt;&lt;span class=&quot;done-ok&quot;&gt;—&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;3&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-18 10:24:31&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;&lt;span class=&quot;done-fail&quot;&gt;2025-03-18 10:27:32&lt;/span&gt;&lt;span class=&quot;done-ok&quot;&gt;2025-03-18 10:31:05&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;4&quot;&gt;&lt;a class=&quot;link-btn resend-btn&quot; id=&quot;resend-loading-a&quot; href=&quot;#resend-loading-a&quot;&gt;&lt;span class=&quot;t-idle&quot;&gt;重发&lt;/span&gt;&lt;span class=&quot;t-busy&quot;&gt;重发中…&lt;/span&gt;&lt;/a&gt;&lt;span class=&quot;done-ok&quot;&gt;已完成&lt;/span&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;td class=&quot;mono&quot;&gt;100237&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250318-01&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;139****3082&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500026388&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2301&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;8H4K-2M7Q-9T1L&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state ok&quot;&gt;领取成功&lt;/span&gt;&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;0&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-18 10:23:07&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-18 10:23:09&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;td class=&quot;mono&quot;&gt;100236&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250318-01&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;136****9154&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500026117&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2301&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;—&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state fail&quot;&gt;领取失败&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;3&quot;&gt;&lt;div class=&quot;reason-cell&quot;&gt;券库存不足，请稍后再试&lt;/div&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;2&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-18 10:21:45&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-18 10:23:46&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;td class=&quot;mono&quot;&gt;100235&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250317-06&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;137****4408&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500009866&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2302&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;WQ7T-5R2N-8K3D&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state ok&quot;&gt;领取成功&lt;/span&gt;&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;0&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 20:15:12&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 20:15:14&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;td class=&quot;mono&quot;&gt;100234&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利悦享版&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250317-06&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;135****7731&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500009573&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2302&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;—&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state fail&quot;&gt;领取失败&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;3&quot;&gt;&lt;div class=&quot;reason-cell&quot;&gt;用户券包已达上限&lt;/div&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;3&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 18:02:55&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 18:05:57&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;4&quot;&gt;&lt;a class=&quot;link-btn resend-btn&quot; id=&quot;resend-loading-b&quot; href=&quot;#resend-loading-b&quot;&gt;&lt;span class=&quot;t-idle&quot;&gt;重发&lt;/span&gt;&lt;span class=&quot;t-busy&quot;&gt;重发中…&lt;/span&gt;&lt;/a&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;td class=&quot;mono&quot;&gt;100233&lt;/td&gt;
+              &lt;td&gt;索菲亚悦享福利&lt;/td&gt;
+              &lt;td&gt;小红书带单活动&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;ACT-20250317-06&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;133****2019&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;XHS-BD-1500009642&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;CPN-CLASS-2302&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;—&lt;/td&gt;
+              &lt;td&gt;&lt;span class=&quot;state fail&quot;&gt;领取失败&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;opt-hl&quot; data-opt=&quot;3&quot;&gt;&lt;div class=&quot;reason-cell&quot;&gt;领券接口调用超时&lt;/div&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono opt-hl&quot; data-opt=&quot;2&quot;&gt;&lt;span class=&quot;retry-count&quot;&gt;1&lt;/span&gt;&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 17:48:20&lt;/td&gt;
+              &lt;td class=&quot;mono&quot;&gt;2025-03-17 17:49:21&lt;/td&gt;
+              &lt;td&gt;—&lt;/td&gt;
+            &lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;empty-state&quot; id=&quot;coupon-empty-state&quot;&gt;
+        &lt;span class=&quot;empty-illu&quot;&gt;&lt;/span&gt;
+        &lt;p&gt;暂无符合条件的领券记录&lt;/p&gt;
+        &lt;span class=&quot;empty-hint&quot;&gt;可调整筛选条件后重新查询&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;pager&quot;&gt;
+        &lt;span&gt;共 42 条&lt;/span&gt;
+        &lt;span class=&quot;page-btn&quot;&gt;‹&lt;/span&gt;
+        &lt;span class=&quot;page-btn current&quot;&gt;1&lt;/span&gt;
+        &lt;span class=&quot;page-btn&quot;&gt;2&lt;/span&gt;
+        &lt;span class=&quot;page-btn&quot;&gt;3&lt;/span&gt;
+        &lt;span class=&quot;page-btn&quot;&gt;›&lt;/span&gt;
+        &lt;span&gt;20 条/页&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;/div&gt;
+&lt;/div&gt;" title="原型预览"></iframe></section><script>const p=document.getElementById("prd-panel"),v=document.getElementById("prototype-panel"),a=document.getElementById("prd"),b=document.getElementById("prototype");function show(x){const is=p===x;p.classList.toggle("hidden",!is);v.classList.toggle("hidden",is);a.classList.toggle("active",is);b.classList.toggle("active",!is)}a.onclick=()=>show(p);b.onclick=()=>show(v);</script></body></html>
